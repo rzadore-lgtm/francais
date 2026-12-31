@@ -88,3 +88,38 @@ function route() {
 }
 window.onhashchange = route;
 appliquerMode(); route();
+
+// Notes au survol des boutons
+const NOTES = { b1:'Écouter (vitesse normale)', b2:'Écouter (vitesse lente)',
+  b3:'Écouter (vitesse rapide)', b4:'Enregistrer / arrêter', b5:'Réécouter ma voix',
+  pr:'Précédent', su:'Suivant', ok:'Valider l’étape', mode:'Mode clair / sombre' };
+const SIGNES = { '◀':'Retour', '▶':'Ouvrir', '🔒':'Terminez le chapitre précédent' };
+
+function ajouterNotes() {
+  document.querySelectorAll('button').forEach(b => {
+    const note = NOTES[b.id] || SIGNES[b.textContent];
+    if (note) { b.title = note; b.setAttribute('aria-label', note); }
+  });
+}
+new MutationObserver(ajouterNotes).observe(app, { childList: true });
+ajouterNotes();
+
+// Guide d'utilisation
+const guide = document.createElement('div');
+guide.className = 'card';
+guide.style.cssText = 'display:block;max-width:616px;margin:12px auto';
+guide.innerHTML = '<b>Comment ça marche ?</b>' +
+  '<p>1. Choisissez un chapitre, puis une étape.</p>' +
+  '<p>2. Écoutez : 🔊 normal, 🐢 lent, 🐇 rapide.</p>' +
+  '<p>3. 🎙️ Enregistrez-vous (touchez encore pour arrêter), puis ▶ réécoutez.</p>' +
+  '<p>4. Touchez « J’ai terminé ». Toutes les étapes validées ouvrent le chapitre suivant.</p>';
+app.before(guide);
+guide.hidden = !!localStorage.getItem('guideVu');
+localStorage.setItem('guideVu', '1');
+
+const aide = document.createElement('button');
+aide.className = 'round';
+aide.textContent = '❓';
+aide.title = 'Guide';
+aide.onclick = () => { guide.hidden = !guide.hidden; };
+document.getElementById('mode').before(aide);
